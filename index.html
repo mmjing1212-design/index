@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新闻聚合 - 中亚及俄罗斯地区新闻100强</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <header>
+        <h1>新闻聚合 - 中亚及俄罗斯地区新闻100强</h1>
+        <p>实时追踪哈萨克斯坦、乌兹别克斯坦、俄罗斯和白俄罗斯的hots新闻</p>
+        <div class="update-info">
+            <span id="last-update">最后更新: 正在加载...</span>
+            <span id="auto-refresh-status" class="status-badge">
+                <i class="fas fa-sync-alt fa-spin"></i> 自动更新已启用
+            </span>
+        </div>
+    </header>
+
+    <main>
+        <div class="controls">
+            <div class="filter-section">
+                <label for="region-filter">地区筛选:</label>
+                <select id="region-filter">
+                    <option value="all">全部地区</option>
+                    <option value="kazakhstan">哈萨克斯坦</option>
+                    <option value="uzbekistan">乌兹别克斯坦</option>
+                    <option value="russia">俄罗斯</option>
+                    <option value="belarus">白俄罗斯</option>
+                </select>
+            </div>
+            <div class="source-section">
+                <label for="source-filter">站点筛选:</label>
+                <select id="source-filter">
+                    <option value="all">全部站点</option>
+                    <option value="kt.kz">kt.kz</option>
+                    <option value="SMI24.kt">SMI24.kt</option>
+                    <option value="Tengrinews.kz">Tengrinews.kz</option>
+                    <option value="Podrobnosant.uz">Podrobnosant.uz</option>
+                    <option value="Kun.uz">Kun.uz</option>
+                    <option value="Kommersant.ru">Kommersant.ru</option>
+                    <option value="1Prime.ru">1Prime.ru</option>
+                    <option value="RBC.ru">RBC.ru</option>
+                    <option value="InfoTrans.by">InfoTrans.by</option>
+                </select>
+            </div>
+            <div class="sort-section">
+                <label for="sort-by">排序方式:</label>
+                <select id="sort-by">
+                    <option value="ranking">默认排行</option>
+                    <option value="heat">热度分数</option>
+                    <option value="time">发布时间</option>
+                    <option value="today">今日新闻</option>
+                </select>
+            </div>
+            <div class="refresh-section">
+                <button id="refresh-btn"><i class="fas fa-sync-alt"></i> 刷新数据</button>
+                <button id="settings-btn"><i class="fas fa-cog"></i> 设置</button>
+            </div>
+        </div>
+
+        <div class="news-stats">
+            <div class="stat-item">
+                <span class="stat-label">今日新增:</span>
+                <span id="today-count" class="stat-value">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">总新闻数:</span>
+                <span id="total-count" class="stat-value">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">下次更新:</span>
+                <span id="next-update" class="stat-value">--:--:--</span>
+            </div>
+        </div>
+
+        <div class="news-table-container">
+            <table class="news-table">
+                <thead>
+                    <tr>
+                        <th class="rank-col">排行</th>
+                        <th class="source-col">来源</th>
+                        <th class="title-col">标题</th>
+                        <th class="heat-col">热度</th>
+                        <th class="time-col">时间</th>
+                        <th class="actions-col">操作</th>
+                    </tr>
+                </thead>
+                <tbody id="news-list">
+                    <!-- 新闻列表将通过JavaScript动态生成 -->
+                </tbody>
+            </table>
+        </div>
+
+        <div class="pagination">
+            <button id="prev-page" disabled><i class="fas fa-chevron-left"></i> 上一页</button>
+            <span id="page-info">第 1 页，共 5 页</span>
+            <button id="next-page"><i class="fas fa-chevron-right"></i> 下一页</button>
+        </div>
+    </main>
+
+    <!-- 新闻详情模态框 -->
+    <div id="news-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <div class="modal-header">
+                <h2 id="modal-title">新闻标题</h2>
+                <div class="modal-meta">
+                    <span id="modal-source">来源</span>
+                    <span id="modal-time">发布时间</span>
+                    <span id="modal-heat">热度分数</span>
+                    <span id="modal-today" class="today-badge" style="display: none;">今日新闻</span>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div class="modal-remarks">
+                    <h3>中文备注</h3>
+                    <p id="modal-remarks">这里是中文备注内容...</p>
+                </div>
+                <div class="modal-original">
+                    <h3>原站素材</h3>
+                    <div id="modal-original-content">
+                        这里是原站素材内容...
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <a id="modal-original-link" href="#" target="_blank" class="btn-primary">查看原文</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 设置模态框 -->
+    <div id="settings-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-settings">&times;</span>
+            <div class="modal-header">
+                <h2>自动更新设置</h2>
+            </div>
+            <div class="modal-body">
+                <div class="setting-item">
+                    <label for="auto-refresh-toggle">
+                        <input type="checkbox" id="auto-refresh-toggle" checked>
+                        启用自动更新
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <label for="refresh-interval">更新间隔:</label>
+                    <select id="refresh-interval">
+                        <option value="60000">1分钟</option>
+                        <option value="300000">5分钟</option>
+                        <option value="600000">10分钟</option>
+                        <option value="1800000">30分钟</option>
+                        <option value="3600000" selected>1小时</option>
+                        <option value="21600000">6小时</option>
+                        <option value="43200000">12小时</option>
+                        <option value="86400000">24小时</option>
+                    </select>
+                </div>
+                <div class="setting-item">
+                    <label for="notification-toggle">
+                        <input type="checkbox" id="notification-toggle" checked>
+                        启用新新闻通知
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <label for="sound-toggle">
+                        <input type="checkbox" id="sound-toggle">
+                        启用通知声音
+                    </label>
+                </div>
+                <div class="setting-actions">
+                    <button id="save-settings" class="btn-primary">保存设置</button>
+                    <button id="reset-settings" class="btn-secondary">重置为默认</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 通知提示 -->
+    <div id="notification" class="notification">
+        <div class="notification-content">
+            <i class="fas fa-bell"></i>
+            <span id="notification-text">有新的新闻更新</span>
+            <button id="close-notification" class="notification-close">&times;</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
